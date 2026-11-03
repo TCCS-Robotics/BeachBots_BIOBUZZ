@@ -30,8 +30,8 @@ public class RobotHardware {
     public GoBildaPinpointDriver odo;
 
     // LAUNCHER SETTINGS - Target and Min Velocity
-    public static final int LAUNCHER_TARGET_VELOCITY = 500;
-    public static final int LAUNCHER_MIN_VELOCITY = 400;
+    public static final int LAUNCHER_TARGET_VELOCITY = 470;
+    public static final int LAUNCHER_MIN_VELOCITY = 200;
 
     //////////////////////////    INITIALIZE ALL HARDWARE    /////////////////////////////
     public void init(HardwareMap hardwareMap) {
@@ -76,7 +76,8 @@ public class RobotHardware {
         // Launcher Configuration
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(1, 0, 0, 11.5));
+                new PIDFCoefficients(0.1, 0, 0, 35.7));
+        launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         // Initialize Servos
         leftIntakeServo.setPower(0);

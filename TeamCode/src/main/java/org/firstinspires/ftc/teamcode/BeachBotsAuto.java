@@ -18,10 +18,9 @@ public class BeachBotsAuto extends OpMode {
 
 /////////////////////     VARIABLES     /////////////////////
     // These values survive between calls to loop().
-    private static final double LAUNCH_TIME_SECONDS = 10.0; // Time spent launching.
+    private static final double LAUNCH_TIME_SECONDS = 20.0; // Time spent launching.
     private static final double INTAKE_POWER = 0.5; // Feed balls once launcher is up to speed.
-    private static final double DRIVE_SPEED = 0.5; // Range 0.0 to 1.0.
-    private static final double DRIVE_TIMEOUT_SECONDS = 3.0; // Safety limit for drive.
+
 
 
     private final ElapsedTime autoTimer = new ElapsedTime();
@@ -31,8 +30,9 @@ public class BeachBotsAuto extends OpMode {
     // START_DRIVE runs the drive command only ONCE; DRIVING checks its progress.
     private enum AutoState {
         LAUNCH,
-        START_DRIVE,
-        DRIVING,
+        START_DRIVE, DRIVING,
+        START_STRAFE, STRAFING,
+        START_ROTATE, ROTATING,
         COMPLETE,
         ERROR }
 
@@ -85,11 +85,11 @@ public class BeachBotsAuto extends OpMode {
                 }
                 break;
 
-            case START_DRIVE:
+                case START_DRIVE:
     ///////////////////// BEGIN BACKWARD MOVEMENT /////////////////////
                 // Drive the robot Backward @ 50% power for
                 // Do not call it repeatedly in DRIVING or the targets would restart.
-                if (drive.backward(5, DRIVE_SPEED, DRIVE_TIMEOUT_SECONDS)) {
+                if (drive.backward(20,0.5,10.0)) {
                     autoState = AutoState.DRIVING;
                 } else {
                     autoState = AutoState.ERROR; // Reject invalid or overlapping commands.
@@ -98,11 +98,63 @@ public class BeachBotsAuto extends OpMode {
 
             case DRIVING:
             //Check the motors to make sure the drive code is stil running
-        ///////////////////// CHECK MOTOR ENCODERS /////////////////////
+    ///////////////////// CHECK MOTOR ENCODERS /////////////////////
                 // update() checks all four wheels and the safety timeout.
                 driveResult = drive.update();
                 if (driveResult == MecanumAutoDrive.Result.SUCCESS) {
+                    autoState = AutoState.START_STRAFE;
+                } else if (driveResult != MecanumAutoDrive.Result.RUNNING) {
+                    autoState = AutoState.ERROR;
+                }
+                break;
+
+    ///////////////////// BEGIN STRAFE /////////////////////
+            case START_STRAFE:
+
+                // Strafe right 12 inches at 40% power.
+                // Maximum allowed time is 5 seconds.
+                if (drive.strafeRight(5,0.5,3.0)) {
+                    autoState = AutoState.STRAFING;
+                } else {
+                    autoState = AutoState.ERROR;
+                }
+                break;
+
+
+    ///////////////////// MONITOR STRAFE /////////////////////
+            case STRAFING:
+
+                driveResult = drive.update();
+
+                if (driveResult == MecanumAutoDrive.Result.SUCCESS) {
+                    autoState = AutoState.START_ROTATE;
+
+                } else if (driveResult != MecanumAutoDrive.Result.RUNNING) {
+                    autoState = AutoState.ERROR;
+                }
+                break;
+
+
+    ///////////////////// BEGIN ROTATION /////////////////////
+            case START_ROTATE:
+
+                // Rotate left 90 degrees at 30% power.
+                if (drive.rotateLeft(90, 0.3, 5.0)) {
+                    autoState = AutoState.ROTATING;
+                } else {
+                    autoState = AutoState.ERROR;
+                }
+                break;
+
+
+    ///////////////////// MONITOR ROTATION /////////////////////
+            case ROTATING:
+
+                driveResult = drive.update();
+
+                if (driveResult == MecanumAutoDrive.Result.SUCCESS) {
                     autoState = AutoState.COMPLETE;
+
                 } else if (driveResult != MecanumAutoDrive.Result.RUNNING) {
                     autoState = AutoState.ERROR;
                 }
@@ -115,6 +167,8 @@ public class BeachBotsAuto extends OpMode {
             case ERROR:
                 // A drive timeout occurred. Leave motors stopped for safety.
                 break;
+
+
         }
 
     //////////////////////// TELEMETRY /////////////////////////////////
@@ -122,6 +176,17 @@ public class BeachBotsAuto extends OpMode {
         telemetry.addData("Auto State", autoState);
         telemetry.addData("Elapsed Auto Time (s)", "%.1f", autoTimer.seconds());
         telemetry.addData("Launcher Velocity (ticks/s)", "%.0f", robot.launcher.getVelocity());
+
+        telemetry.addData("Launcher Ready",
+                robot.launcher.getVelocity() >=
+                        RobotHardware.LAUNCHER_MIN_VELOCITY);
+
+        telemetry.addData("Windmill Power",
+                robot.windmillServo.getPower());
+
+        telemetry.addData("Launcher Target",
+                RobotHardware.LAUNCHER_TARGET_VELOCITY);
+
         telemetry.addData("Drive Result", driveResult);
         telemetry.addData("FL / FR Encoders", "%d / %d",
                 robot.frontLeftDrive.getCurrentPosition(), robot.frontRightDrive.getCurrentPosition());
