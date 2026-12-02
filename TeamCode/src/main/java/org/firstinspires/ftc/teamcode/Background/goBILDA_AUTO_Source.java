@@ -254,7 +254,7 @@ public class goBILDA_AUTO_Source extends OpMode
         switch (autonomousState) {
             case LAUNCH:
                 launch(true);
-                if(autoTimer.seconds() > 10){
+                if(autoTimer.seconds() > 2){
                     launch(false);
                     intakePower = 0;
                     autonomousState = AutonomousState.DRIVE;

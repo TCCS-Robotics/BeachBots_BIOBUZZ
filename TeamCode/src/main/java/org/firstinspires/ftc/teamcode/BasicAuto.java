@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.Background.RobotHardware;
 
-@Autonomous(name = "Auto with Functions", group = "JH")
+@Autonomous(name = "Basic Auto ", group = "JH")
 public class BasicAuto extends LinearOpMode {
     private final RobotHardware robot = new RobotHardware();
 
@@ -27,20 +27,9 @@ public class BasicAuto extends LinearOpMode {
         waitForStart();
         ///////////////////////////////////   AUTO CODE GOES HERE   /////////////////////////////
         if (!opModeIsActive()) return;
-        // Drive function uses Direction, Distance in Inches, and Speed
 
-        robot.launcher.setVelocity(RobotHardware.LAUNCHER_TARGET_VELOCITY);
-        sleep(500); // Check how long it takes to get up to speed
-
-        robot.windmillServo.setPower(1);
-        sleep(1500); // Check how long it takes to launch all 4 balls
-
-        //Turn off launcher motor and windmill
-        robot.launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        robot.windmillServo.setPower(0);
-
-       //Drive away from wall - YOU SHOULD ALL DRIVING TOWARDS THE LOADING ZONE
-        Drive(directions.BACKWARD,12,.5); //Drive Backward 12 inches off the wall @ 50% speed
+        //Drive away from wall - YOU SHOULD ALL DRIVING TOWARDS THE LOADING ZONE
+        Drive(directions.FORWARD,36,.15); //Drive Backward 12 inches off the wall @ 50% speed
 
 
 
@@ -74,7 +63,7 @@ public class BasicAuto extends LinearOpMode {
         int BR = 1;
 
         switch (directions){
-            case FOWARD:
+            case FORWARD:
                 //all motors forward
                 break;
             case BACKWARD:
@@ -100,7 +89,7 @@ public class BasicAuto extends LinearOpMode {
         }
 
         //Set Target Position
-        robot.backLeftDrive.setTargetPosition(target * inches *BL);
+        robot.backLeftDrive.setTargetPosition(target * inches * BL);
         robot.backRightDrive.setTargetPosition(target * inches * BR);
         robot.frontLeftDrive.setTargetPosition(target * inches * FL);
         robot.frontRightDrive.setTargetPosition(target * inches * FR);
@@ -112,7 +101,7 @@ public class BasicAuto extends LinearOpMode {
         robot.frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
         //Turn on motor
-        robot.backLeftDrive.setPower(speed * FL);
+        robot.backLeftDrive.setPower(speed * BL);
         robot.backRightDrive.setPower(speed * BR);
         robot.frontLeftDrive.setPower(speed * FL);
         robot.frontRightDrive.setPower(speed * FR);
@@ -130,7 +119,7 @@ public class BasicAuto extends LinearOpMode {
 
     }// ends Drive Function
     enum directions{
-        FOWARD,
+        FORWARD,
         BACKWARD,
         LEFT,
         RIGHT,
