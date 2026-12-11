@@ -52,7 +52,16 @@ public class BeachBotsTeleop extends OpMode {
         // GAMEPAD 2: intake forward/reverse, proportional to triggers.
         double intakePower = gamepad2.right_trigger - gamepad2.left_trigger;
 
+        //////////////   ARM   //////////////
+        if (gamepad1.dpad_up) {
 
+           robot.helperServo.setPosition(robot.helperServo_Up);
+        }
+
+        if (gamepad1.dpad_down) {
+
+            robot.helperServo.setPosition(robot.helperServo_Down);
+        }
                 //////////////   LAUNCHER   //////////////
 
         // GAMEPAD 2: hold right bumper to spin up and launch.
